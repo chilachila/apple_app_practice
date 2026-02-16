@@ -112,11 +112,7 @@ func _check_win() -> void:
 	var positions: Dictionary = {}
 	for id in blocks:
 		positions[id] = blocks[id].grid_pos
-	print("Grid: Checking win. Block positions: ", positions)
-	var won := GameManager.check_win(positions)
-	print("Grid: GameManager.check_win returned: ", won)
-	if won:
-		print("Grid: Emitting puzzle_solved signal")
+	if GameManager.check_win(positions):
 		puzzle_solved.emit()
 
 

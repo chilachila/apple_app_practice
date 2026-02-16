@@ -1,0 +1,45 @@
+Milestone 1: Vertical Slice - COMPLETE
+
+Date: 2026-02-16
+Verification: Manual testing in Godot editor
+
+Success Criteria:
+[✓] Can complete level_001.json without crashes
+[✓] Blocks move smoothly with animation (0.2s Tween)
+[✓] Win detection triggers correctly
+[✓] Move counter increments on valid moves only
+[✓] Sounds play on block_slide and level_complete
+
+Verified:
+- Blocks render with colors from level_001.json (red 'a', cyan 'b')
+- Swipe input detects direction correctly (mouse drag for desktop testing)
+- Block animation smooth with EASE_OUT + TRANS_CUBIC
+- Win detection triggers when both blocks reach target positions
+- Audio plays correctly: block_slide, block_invalid, level_complete, button_tap
+- Move counter displays and increments correctly
+- Game state management working (PLAYING → WIN)
+
+Bugs Fixed During Testing:
+1. Missing await for coroutine in Gameplay.gd (commit 380167b)
+2. Invalid Color API usage in Block.gd (commit 380167b)
+3. Input not reaching TouchInput - changed _unhandled_input to _input (commit 07463bc)
+4. Audio muted by default - deleted settings.cfg to unmute (fixed during testing)
+
+Level Completed:
+- level_001.json: "First Steps" (3×3 grid, 2 blocks, par 6 moves)
+- Solution verified: blocks moved to correct target positions
+- Win sound played, transition attempted to WinScreen (expected error - not implemented yet)
+
+Notes:
+- WinScreen transition error is EXPECTED (Task 11 in Milestone 2)
+- Mouse input working for desktop testing (swipe gestures)
+- Audio system fully functional with mute toggle
+- Grid coordinate system consistent throughout (Vector2i as col, row)
+
+Next Steps:
+- Proceed to Milestone 2: Full Game Flow (Tasks 8-12)
+  - Task 8: Implement SaveManager Autoload
+  - Task 9: Implement TitleScreen Scene
+  - Task 10: Implement LevelSelect Scene
+  - Task 11: Implement WinScreen Scene
+  - Task 12: Verify Milestone 2 Success Criteria
