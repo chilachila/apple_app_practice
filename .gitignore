@@ -18,8 +18,8 @@ xcuserdata/
 Package.resolved
 
 # XcodeGen
-# Keep project.yml, ignore generated .xcodeproj internals that aren't needed
-# (XcodeGen regenerates from project.yml)
+# Keep project.yml, ignore generated .xcodeproj (XcodeGen regenerates from project.yml)
+*.xcodeproj
 
 # Test Artifacts
 TestArtifacts/

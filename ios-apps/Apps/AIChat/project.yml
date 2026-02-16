@@ -1,0 +1,35 @@
+name: AIChat
+options:
+  bundleIdPrefix: com.applepractice
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  CoreAI:
+    path: ../../Packages/CoreAI
+  CoreLogging:
+    path: ../../Packages/CoreLogging
+  CoreUI:
+    path: ../../Packages/CoreUI
+
+targets:
+  AIChat:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    resources:
+      - Resources
+    dependencies:
+      - package: CoreAI
+      - package: CoreLogging
+      - package: CoreUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.applepractice.aichat
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "6.0"
+        INFOPLIST_FILE: Resources/Info.plist
