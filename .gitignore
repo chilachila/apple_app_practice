@@ -1,0 +1,48 @@
+# Xcode
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+build/
+*.pbxuser
+*.perspectivev3
+xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# XcodeGen
+# Keep project.yml, ignore generated .xcodeproj internals that aren't needed
+# (XcodeGen regenerates from project.yml)
+
+# Test Artifacts
+TestArtifacts/
+
+# OS
+.DS_Store
+*.swp
+*~
+
+# Unity (future)
+unity-games/*/Library/
+unity-games/*/Temp/
+unity-games/*/Obj/
+unity-games/*/Build/
+unity-games/*/Builds/
+unity-games/*/Logs/
+unity-games/*/UserSettings/
+
+# Godot (future)
+godot-games/*/.godot/
+godot-games/*/build/
+
+# Secrets
+*.env
+*.key
+credentials.json
