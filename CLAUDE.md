@@ -28,6 +28,28 @@ This file contains mandatory rules for AI agents working on this project.
 
 ---
 
+## Planning
+
+### Plan File Naming Convention
+- **Always store plans in structured directories with consistent naming**
+- Location: `plans/YYYY-MM-DD-general-description/###-detailed-description.md`
+- Numbering: 3 digits starting from 001 (001, 002, 003, etc.)
+- Date format: YYYY-MM-DD (e.g., 2026-02-16)
+
+**Examples:**
+- `plans/2026-02-15/project-setup-design.md` - High-level design
+- `plans/2026-02-15/phase1-swift-apps-plan.md` - Phase 1 implementation plan
+- `plans/2026-02-16/phase2-godot-blockshift/001-milestone1-vertical-slice.md`
+- `plans/2026-02-16/phase2-godot-blockshift/002-milestone2-full-flow.md`
+
+**Purpose:**
+- Chronological organization by date
+- Related plans grouped in subdirectories
+- Sequential numbering for multi-part plans
+- Clear, searchable naming
+
+---
+
 ## Resource Management
 
 ### Simulators
