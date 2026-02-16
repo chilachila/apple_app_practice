@@ -13,7 +13,7 @@ var state: State = State.IDLE
 var _color: Color = Color.WHITE
 var _size: float = 80.0
 
-@onready var _tween: Tween
+var _tween: Tween
 
 
 func _draw() -> void:
@@ -46,6 +46,10 @@ func _draw() -> void:
 
 
 func setup(id: String, color_hex: String, pos: Vector2i, cell_size: float) -> void:
+	assert(not id.is_empty(), "Block ID cannot be empty")
+	assert(Color(color_hex).is_valid_html_color(color_hex) or color_hex.begins_with("#"), "Invalid color hex format")
+	assert(cell_size > 0, "Cell size must be positive")
+
 	block_id = id
 	_color = Color(color_hex)
 	grid_pos = pos
@@ -61,13 +65,13 @@ func slide_to(new_grid_pos: Vector2i) -> void:
 	grid_pos = new_grid_pos
 	var target := grid_to_world(new_grid_pos)
 
-	if _tween and _tween.is_valid():
+	if _tween and _tween.is_running():
 		_tween.kill()
 	_tween = create_tween()
-	_tween.set_ease(Tween.EASE_IN_OUT)
+	_tween.set_ease(Tween.EASE_OUT)
 	_tween.set_trans(Tween.TRANS_CUBIC)
 	_tween.tween_property(self, "position", target, 0.2)
-	_tween.tween_callback(_on_slide_done)
+	_tween.finished.connect(_on_slide_done, CONNECT_ONE_SHOT)
 
 
 func _on_slide_done() -> void:
@@ -84,3 +88,9 @@ func set_highlight(enabled: bool) -> void:
 		modulate = Color(1.2, 1.2, 1.2, 1.0)
 	else:
 		modulate = Color.WHITE
+
+
+func _exit_tree() -> void:
+	# Cleanup tween to prevent memory leaks
+	if _tween and _tween.is_running():
+		_tween.kill()
