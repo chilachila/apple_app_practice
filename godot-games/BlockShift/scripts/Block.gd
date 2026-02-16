@@ -47,7 +47,7 @@ func _draw() -> void:
 
 func setup(id: String, color_hex: String, pos: Vector2i, cell_size: float) -> void:
 	assert(not id.is_empty(), "Block ID cannot be empty")
-	assert(Color(color_hex).is_valid_html_color(color_hex) or color_hex.begins_with("#"), "Invalid color hex format")
+	assert(not color_hex.is_empty() and (color_hex.begins_with("#") or color_hex.is_valid_html_color()), "Invalid color hex format")
 	assert(cell_size > 0, "Cell size must be positive")
 
 	block_id = id

@@ -83,7 +83,7 @@ func _process(delta: float) -> void:
 func _on_swipe(block_id: String, direction: Vector2i) -> void:
 	if GameManager.state != GameManager.GameState.PLAYING:
 		return
-	if not _grid.try_move_block(block_id, direction):
+	if not await _grid.try_move_block(block_id, direction):
 		AudioManager.play_sfx("block_invalid")
 
 
