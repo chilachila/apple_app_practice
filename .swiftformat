@@ -1,0 +1,161 @@
+# SwiftFormat Configuration for Apple App Practice
+# SwiftFormat Version: 0.59.1+
+# Author: Nick Lockwood
+
+# File Options
+--exclude ios-apps/Apps/*/Build,ios-apps/Apps/*/*.xcodeproj,ios-apps/Apps/*/*.xcworkspace,**/DerivedData,**/build,**/.build,**/Pods
+
+# Format Options
+
+# Indentation
+--indent 4
+--indentcase false
+--tabwidth 4
+--smarttabs enabled
+
+# Line breaks
+--maxwidth 120
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--wrapternary before-operators
+
+# Spacing
+--trimwhitespace always
+--commas inline
+--decimalgrouping 3,4
+--binarygrouping 4,8
+--octalgrouping 4,8
+--hexgrouping 4,8
+--fractiongrouping disabled
+--exponentgrouping disabled
+--operatorfunc spaced
+--ranges spaced
+--typedelimiter spaced
+
+# Wrapping
+--closingparen balanced
+--wrapreturntype preserve
+--wrapconditions after-first
+
+# Organization
+--organizetypes actor,class,enum,struct
+--structthreshold 0
+--classthreshold 0
+
+# Rules to enable
+--enable isEmpty
+--enable sortImports
+--enable blankLinesBetweenScopes
+--enable blockComments
+--enable consecutiveBlankLines
+--enable consecutiveSpaces
+--enable duplicateImports
+--enable elseOnSameLine
+--enable emptyBraces
+--enable hoistPatternLet
+--enable indent
+--enable leadingDelimiters
+--enable linebreakAtEndOfFile
+--enable markTypes
+--enable redundantBackticks
+--enable redundantBreak
+--enable redundantExtensionACL
+--enable redundantFileprivate
+--enable redundantGet
+--enable redundantInit
+--enable redundantLet
+--enable redundantLetError
+--enable redundantNilInit
+--enable redundantObjc
+--enable redundantParens
+--enable redundantPattern
+--enable redundantRawValues
+--enable redundantReturn
+--enable redundantSelf
+--enable redundantType
+--enable redundantVoidReturnType
+--enable semicolons
+--enable sortedImports
+--enable sortedSwitchCases
+--enable spaceAroundBraces
+--enable spaceAroundBrackets
+--enable spaceAroundComments
+--enable spaceAroundGenerics
+--enable spaceAroundOperators
+--enable spaceAroundParens
+--enable spaceInsideBraces
+--enable spaceInsideBrackets
+--enable spaceInsideComments
+--enable spaceInsideGenerics
+--enable spaceInsideParens
+--enable strongOutlets
+--enable strongifiedSelf
+--enable todos
+--enable trailingClosures
+--enable trailingCommas
+--enable trailingSpace
+--enable typeSugar
+--enable unusedArguments
+--enable void
+--enable wrap
+--enable wrapArguments
+--enable wrapAttributes
+--enable wrapConditionalBodies
+--enable wrapEnumCases
+--enable wrapMultilineStatementBraces
+--enable wrapSwitchCases
+
+# Rules to disable
+--disable andOperator  # Prefer && over and
+--disable wrapMultilineConditionalAssignment  # Can be verbose
+--disable preferKeyPath  # Sometimes more readable without keypath
+
+# Specific rule configurations
+
+# redundantSelf: remove unless required
+--self remove  # Changed from "insert" to "remove" for cleaner code
+
+# Semicolons: never use
+--semicolons never
+
+# Void: prefer Void over () for return types
+--voidtype void
+
+# Trailing commas: add for multi-line collections
+--commas always
+
+# Empty braces: same line
+--emptybraces spaced
+
+# Line breaks: around marks
+--linebreaks lf  # Unix-style line breaks
+
+# Unused arguments: use _ prefix for closure parameters
+--stripunusedargs closure-only
+
+# hoistPatternLet: move let outside pattern for consistency
+--patternlet hoist
+
+# Trailing closures: only for single muted parameter
+--trailingclosures
+
+# Mark types: organize with MARK comments
+--marktypes always
+--typemark "MARK: - %t"
+--markextensions always
+--extensionmark "MARK: - %t + %c"
+--groupedextension "MARK: %c"
+
+# Wrap attributes: prefer @available on previous line
+--funcattributes prev-line
+--typeattributes prev-line
+--varattributes same-line
+
+# Wrap collections: wrap before first when multiline
+--wrapcollections before-first
+
+# Conditional wrapping (already specified above as --wrapconditions)
+
+# Import sorting
+--importgrouping alpha  # Sort imports alphabetically
