@@ -26,8 +26,13 @@ func _load_audio_assets() -> void:
 			push_warning("Audio file not found: %s" % path)
 			continue
 
+		var stream = load(path)
+		if stream == null:
+			push_warning("Failed to load audio stream: %s" % path)
+			continue
+
 		var player := AudioStreamPlayer.new()
-		player.stream = load(path)
+		player.stream = stream
 		player.bus = "Master"
 		add_child(player)
 		_sfx_players[sound_name] = player
@@ -65,5 +70,9 @@ func is_muted() -> bool:
 
 func _save_settings() -> void:
 	var config := ConfigFile.new()
+	var err := config.load("user://settings.cfg")
+	# Don't check err - OK if file doesn't exist yet
 	config.set_value("audio", "mute", _mute)
-	config.save("user://settings.cfg")
+	err = config.save("user://settings.cfg")
+	if err != OK:
+		push_error("Failed to save audio settings: %d" % err)
