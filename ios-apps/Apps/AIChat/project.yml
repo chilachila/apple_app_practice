@@ -33,3 +33,17 @@ targets:
         CURRENT_PROJECT_VERSION: 1
         SWIFT_VERSION: "6.0"
         INFOPLIST_FILE: Resources/Info.plist
+
+  AIChatUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - ../../UITests/AIChatUITests/Sources
+    dependencies:
+      - target: AIChat
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.applepractice.aichat.uitests
+        SWIFT_VERSION: "6.0"
+        TEST_HOST: ""
+        TEST_TARGET_NAME: AIChat
