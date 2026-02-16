@@ -1,33 +1,32 @@
 import XCTest
 
 @MainActor
-final class AIChatUITests: XCTestCase {
+final class AIChatUITests : XCTestCase {
+    private let app = XCUIApplication()
 
-    let app = XCUIApplication()
-
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         continueAfterFailure = false
         app.launch()
     }
 
-    func testAppLaunches() throws {
+    func testAppLaunches() {
         // Verify the app launches and shows the navigation title
-        XCTAssertTrue(app.navigationBars["AI Chat"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["AI Chat"].waitForExistence(timeout : 5))
     }
 
-    func testPromptInputExists() throws {
+    func testPromptInputExists() {
         let input = app.textFields["promptInput"]
-        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertTrue(input.waitForExistence(timeout : 5))
     }
 
-    func testSendButtonExists() throws {
+    func testSendButtonExists() {
         let button = app.buttons["sendButton"]
-        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        XCTAssertTrue(button.waitForExistence(timeout : 5))
     }
 
-    func testSendMessageShowsResponse() throws {
+    func testSendMessageShowsResponse() {
         let input = app.textFields["promptInput"]
-        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertTrue(input.waitForExistence(timeout : 5))
         input.tap()
         input.typeText("Hello AI")
 
@@ -36,14 +35,14 @@ final class AIChatUITests: XCTestCase {
 
         // Should show user message
         let userMessage = app.staticTexts["userMessage"]
-        XCTAssertTrue(userMessage.waitForExistence(timeout: 5))
+        XCTAssertTrue(userMessage.waitForExistence(timeout : 5))
 
         // Should show response (even if error, since providers are stubs)
         let response = app.staticTexts["responseOutput"]
-        XCTAssertTrue(response.waitForExistence(timeout: 10))
+        XCTAssertTrue(response.waitForExistence(timeout : 10))
 
         // Capture screenshot
-        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        let screenshot = XCTAttachment(screenshot : app.screenshot())
         screenshot.name = "After-Send-Message"
         screenshot.lifetime = .keepAlways
         add(screenshot)

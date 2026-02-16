@@ -3,16 +3,16 @@ import CoreLogging
 /// Cloud-based LLM provider (e.g., OpenAI, Anthropic).
 /// Used as fallback when local inference is unavailable.
 /// Requires explicit user consent.
-public final class CloudProvider: AIProvider, CloudIdentifiable, Sendable {
+public final class CloudProvider : AIProvider , CloudIdentifiable , Sendable {
     public let providerName = "cloud"
-    private let isEnabled: @Sendable () -> Bool
+    private let isEnabled : @Sendable () -> Bool
 
     /// - Parameter isEnabled: Closure that checks if the user has enabled cloud AI.
-    public init(isEnabled: @escaping @Sendable () -> Bool) {
+    public init(isEnabled : @escaping @Sendable () -> Bool) {
         self.isEnabled = isEnabled
     }
 
-    public var isAvailable: Bool {
+    public var isAvailable : Bool {
         get async {
             guard isEnabled() else {
                 AppLog.ai.logger.debug("CloudProvider: disabled by user settings")
@@ -23,7 +23,7 @@ public final class CloudProvider: AIProvider, CloudIdentifiable, Sendable {
         }
     }
 
-    public func generate(_ request: AIRequest) async throws -> AIResponse {
+    public func generate(_ request : AIRequest) async throws -> AIResponse {
         guard isEnabled() else {
             throw AIError.cloudRequestDenied
         }

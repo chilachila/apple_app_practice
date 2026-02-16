@@ -3,15 +3,15 @@ import CoreLogging
 /// Apple Foundation Models provider — available on iOS 26+ only.
 /// Uses Apple's built-in ~3B on-device model.
 /// Free, instant, no model loading required.
-public final class FoundationModelProvider: AIProvider, LocalIdentifiable, Sendable {
+public final class FoundationModelProvider : AIProvider , LocalIdentifiable , Sendable {
     public let providerName = "foundation-models"
 
-    public init() {}
+    public init() { }
 
-    public var isAvailable: Bool {
+    public var isAvailable : Bool {
         get async {
             // Foundation Models requires iOS 26+
-            guard #available(iOS 26, *) else {
+            guard #available(iOS 26 , *) else {
                 return false
             }
             // TODO: Check FoundationModelService.isAvailable
@@ -21,8 +21,8 @@ public final class FoundationModelProvider: AIProvider, LocalIdentifiable, Senda
         }
     }
 
-    public func generate(_ request: AIRequest) async throws -> AIResponse {
-        guard #available(iOS 26, *) else {
+    public func generate(_ request : AIRequest) async throws -> AIResponse {
+        guard #available(iOS 26 , *) else {
             throw AIError.noAvailableProvider
         }
         AppLog.ai.logger.info("FoundationModelProvider: generating response")

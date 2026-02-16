@@ -1,7 +1,8 @@
-import Testing
 @testable import CoreLogging
+import Testing
 
-@Test func appLogSubsystemsAreDefined() {
+@Test
+func appLogSubsystemsAreDefined() {
     // Verify all loggers exist and have correct subsystems
     #expect(AppLog.ai.subsystem == "com.applepractice.coreai")
     #expect(AppLog.network.subsystem == "com.applepractice.network")
@@ -9,7 +10,8 @@ import Testing
     #expect(AppLog.ads.subsystem == "com.applepractice.ads")
 }
 
-@Test func appLogCategoriesAreCorrect() {
+@Test
+func appLogCategoriesAreCorrect() {
     #expect(AppLog.ai.category == "ai")
     #expect(AppLog.network.category == "network")
     #expect(AppLog.ui.category == "general")

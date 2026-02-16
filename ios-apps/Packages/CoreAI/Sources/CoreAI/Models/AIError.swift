@@ -1,23 +1,23 @@
 import Foundation
 
-public enum AIError: LocalizedError, Sendable {
+public enum AIError : LocalizedError , Sendable {
     case noAvailableProvider
     case modelNotLoaded(String)
-    case insufficientMemory(requiredMB: Int, availableMB: Int)
-    case generationFailed(underlying: Error)
+    case insufficientMemory(requiredMB : Int , availableMB : Int)
+    case generationFailed(underlying : Error)
     case cloudRequestDenied
 
-    public var errorDescription: String? {
+    public var errorDescription : String? {
         switch self {
-        case .noAvailableProvider:
+        case .noAvailableProvider :
             return "No AI provider is currently available."
-        case .modelNotLoaded(let name):
+        case let .modelNotLoaded(name) :
             return "Model '\(name)' is not loaded."
-        case .insufficientMemory(let required, let available):
+        case let .insufficientMemory(required , available) :
             return "Insufficient memory: \(required)MB required, \(available)MB available."
-        case .generationFailed(let error):
+        case let .generationFailed(error) :
             return "Generation failed: \(error.localizedDescription)"
-        case .cloudRequestDenied:
+        case .cloudRequestDenied :
             return "Cloud AI request denied — user has not enabled cloud access."
         }
     }

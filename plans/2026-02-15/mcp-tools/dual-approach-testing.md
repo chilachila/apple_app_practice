@@ -8,6 +8,25 @@
 
 ---
 
+## iOS 18.6 Validation Summary (2026-02-16)
+
+**Environment:** Xcode 16.4 (Build 16F6) + iPhone 16 Pro Max (iOS 18.6 Simulator)
+
+| Step | Result | Notes |
+|------|--------|-------|
+| Switch to Xcode 16 | PASS | `sudo xcode-select -s /Applications/Xcode-16.app` |
+| Build AIChat (Xcode 16) | PASS | All packages resolved, BUILD SUCCEEDED |
+| Install on iOS 18.6 sim | PASS | `xcrun simctl install` |
+| Launch on iOS 18.6 sim | PASS | PID 97729, UI renders correctly |
+| Screenshot verification | PASS | "AI Chat" title + input field + send button visible |
+| UI tests (Xcode 16) | PASS | 4/4 tests passed (65.857s) |
+| Switch back to Xcode 26 | PASS | Clean + rebuild required after Xcode switch |
+| Build AIChat (Xcode 26) | PASS | BUILD SUCCEEDED after clean |
+
+**Code fix required:** Changed `setUpWithError()` to `override func setUp() async throws` in AIChatUITests.swift for cross-Xcode Swift 6 concurrency compatibility. The original `@MainActor` class-level annotation with synchronous `setUpWithError()` works on Xcode 26 but fails on Xcode 16.
+
+---
+
 ## Testing Framework
 
 For each workflow, we test:
@@ -28,19 +47,19 @@ Record:
 
 ### Test 1: Boot Simulator
 **Date:** 2026-02-16
-**Status:** ⏳ Pending
+**Status:** DONE
 
 #### Approach 1: Script (simctl)
 ```bash
-xcrun simctl boot <udid>
+xcrun simctl boot FD5A059C-2951-4E6D-BB18-A11638CC1B72
 ```
 
 **Result:**
-- Success: [ ]
+- Success: [x]
 - Failure: [ ]
-- Info returned:
-- Limitations:
-- Notes:
+- Info returned: Silent success (no output)
+- Limitations: Need to know UDID ahead of time
+- Notes: Booted iPhone 16 Pro Max (iOS 18.6) successfully
 
 #### Approach 2: MCP Tool
 ```
@@ -50,42 +69,41 @@ mcp__XcodeBuildMCP__boot_sim
 **Result:**
 - Success: [ ]
 - Failure: [ ]
-- Info returned:
+- Info returned: Not tested (used script approach for iOS 18.6 validation)
 - Limitations:
-- Notes:
+- Notes: Requires session defaults to be set first
 
 #### Comparison
 | Aspect | Script | MCP Tool | Winner |
 |--------|--------|----------|--------|
-| Success rate | | | |
-| Error messages | | | |
-| Info structure | | | |
-| Context needed | | | |
-| Next action clarity | | | |
+| Success rate | Works | Not tested | - |
+| Error messages | Minimal | - | - |
+| Info structure | None | - | - |
+| Context needed | UDID | Session defaults | - |
+| Next action clarity | Low | - | - |
 
-**Lesson:**
+**Lesson:** Script approach is reliable for boot. MCP approach not yet tested for comparison.
 
 ---
 
 ### Test 2: Build App for Simulator
 **Date:** 2026-02-16
-**Status:** ⏳ Pending
+**Status:** DONE
 
 #### Approach 1: Script (xcodebuild)
 ```bash
-xcodebuild -workspace AppleAppPractice.xcworkspace \
+xcodebuild -workspace ios-apps/MyWorkspace.xcworkspace \
   -scheme AIChat \
-  -destination 'platform=iOS Simulator,name=iPhone 16,OS=26.2' \
-  -derivedDataPath build/DerivedData \
+  -destination 'platform=iOS Simulator,name=iPhone 16 Pro Max,OS=18.6' \
   build
 ```
 
 **Result:**
-- Success: [ ]
+- Success: [x] (both Xcode 16.4 and Xcode 26.2)
 - Failure: [ ]
-- Info returned:
-- Limitations:
-- Notes:
+- Info returned: Full build log with dependency graph, compile steps, codesign, validation
+- Limitations: Output is very verbose (~139KB); need to grep for errors
+- Notes: Tested with BOTH Xcode 16.4 (iOS 18.6 SDK) and Xcode 26.2. Module cache stale after Xcode switch -- needed `clean` before rebuild on Xcode 26.
 
 #### Approach 2: MCP Tool
 ```
@@ -95,20 +113,20 @@ mcp__XcodeBuildMCP__build_sim
 **Result:**
 - Success: [ ]
 - Failure: [ ]
-- Info returned:
+- Info returned: Not tested for this scenario
 - Limitations:
-- Notes:
+- Notes: Requires session defaults to be set (workspace, scheme, simulator)
 
 #### Comparison
 | Aspect | Script | MCP Tool | Winner |
 |--------|--------|----------|--------|
-| Build output parsing | | | |
-| Error diagnosis | | | |
-| Build time | | | |
-| Artifact location | | | |
-| Context needed | | | |
+| Build output parsing | Raw, verbose | Not tested | - |
+| Error diagnosis | Grep for "error:" | - | - |
+| Build time | Fast (~30s incremental) | - | - |
+| Artifact location | DerivedData path in output | - | - |
+| Context needed | Full destination string | Session defaults | - |
 
-**Lesson:**
+**Lesson:** xcodebuild is reliable but verbose. Must `clean` after switching Xcode versions to avoid stale module cache errors.
 
 ---
 
@@ -332,22 +350,26 @@ mcp__ios-simulator__ui_describe_all
 
 ### Test 7: Run Tests
 **Date:** 2026-02-16
-**Status:** ⏳ Pending
+**Status:** DONE
 
 #### Approach 1: Script (xcodebuild test)
 ```bash
-xcodebuild test -workspace AppleAppPractice.xcworkspace \
+xcodebuild test -workspace ios-apps/MyWorkspace.xcworkspace \
   -scheme AIChat \
-  -destination 'platform=iOS Simulator,name=iPhone 16,OS=26.2' \
-  -derivedDataPath build/DerivedData
+  -destination 'platform=iOS Simulator,name=iPhone 16 Pro Max,OS=18.6'
 ```
 
 **Result:**
-- Success: [ ]
+- Success: [x] (4 tests, 0 failures in 65.857 seconds)
 - Failure: [ ]
-- Info returned:
-- Limitations:
+- Info returned: Full test log with timing per test, xcresult bundle path
+- Limitations: Initial build failed due to Swift 6 concurrency issue with `@MainActor` on XCTestCase class
 - Notes:
+  - Original test code had `@MainActor final class AIChatUITests: XCTestCase` which works on Xcode 26 but fails on Xcode 16 with Swift 6
+  - Error: "Call to main actor-isolated instance method 'launch()' in a synchronous nonisolated context"
+  - Fix: Changed `setUpWithError()` to `override func setUp() async throws` and kept `@MainActor` on class
+  - This fix is compatible with BOTH Xcode 16.4 and Xcode 26.2
+  - Tests passed: testAppLaunches, testPromptInputExists, testSendButtonExists, testSendMessageShowsResponse
 
 #### Approach 2: MCP Tool
 ```
@@ -357,19 +379,19 @@ mcp__XcodeBuildMCP__test_sim
 **Result:**
 - Success: [ ]
 - Failure: [ ]
-- Info returned:
+- Info returned: Not tested for this scenario
 - Limitations:
 - Notes:
 
 #### Comparison
 | Aspect | Script | MCP Tool | Winner |
 |--------|--------|----------|--------|
-| Test result parsing | | | |
-| Failure details | | | |
-| Artifact collection | | | |
-| Context needed | | | |
+| Test result parsing | Clear summary at end | Not tested | - |
+| Failure details | Full error + line number | - | - |
+| Artifact collection | xcresult path provided | - | - |
+| Context needed | Full destination string | Session defaults | - |
 
-**Lesson:**
+**Lesson:** xcodebuild test output is clear. Key finding: Swift 6 concurrency with XCTest requires `async throws setUp()` for cross-Xcode compatibility.
 
 ---
 
