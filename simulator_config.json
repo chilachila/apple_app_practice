@@ -1,0 +1,16 @@
+{
+  "devices": {
+    "defaults": {
+      "AIChat": "iPhone SE (3rd generation)",
+      "BlockShift-Godot": "iPhone 16",
+      "BlockShift-Unity": "iPhone 16"
+    },
+    "matrix": {
+      "small": "iPhone SE (3rd generation)",
+      "standard": "iPhone 16",
+      "large": "iPhone 16 Pro Max",
+      "tablet": "iPad Pro 13-inch (M4)"
+    }
+  },
+  "os_version": "26.2"
+}
