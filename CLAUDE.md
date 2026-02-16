@@ -51,6 +51,33 @@ This file contains mandatory rules for AI agents working on this project.
 - Command: `swiftformat <path>`
 - Configuration: `.swiftformat`
 
+### Logging
+- **Always add logging for debugging and monitoring**
+- Use structured logging with appropriate levels
+- Log at decision points, state changes, and error conditions
+- Include context: relevant IDs, parameters, state values
+- Never log sensitive data (passwords, tokens, PII)
+
+**Swift logging:**
+```swift
+// Use AppLog for structured logging
+AppLog.ai.logger.info("Routing request to provider", metadata: [
+    "provider": "\(provider.name)",
+    "privacy": "\(request.privacy)"
+])
+
+AppLog.ai.logger.error("Provider failed", metadata: [
+    "error": "\(error.localizedDescription)",
+    "provider": "\(provider.name)"
+])
+```
+
+**Log levels:**
+- `debug`: Detailed diagnostic information
+- `info`: Significant events and state changes
+- `warning`: Unexpected but recoverable conditions
+- `error`: Failures requiring attention
+
 ---
 
 ## Testing
@@ -101,6 +128,97 @@ This file contains mandatory rules for AI agents working on this project.
 // ChatViewModel.swift
 // Manages chat state, handles user input, and coordinates with AIRouter
 // for message processing. Integrates with CoreAI and CoreLogging.
+```
+
+### Docstrings
+- **Always add docstrings to public APIs, complex functions, and classes**
+- Include purpose, parameters, return values, and examples
+- Use markdown formatting for readability
+- Document error conditions and edge cases
+
+**Swift docstrings:**
+```swift
+/// Routes AI requests to available providers based on privacy and capability requirements.
+///
+/// The router maintains a list of providers and selects the first available provider
+/// that satisfies the request's privacy requirements. If no provider is available,
+/// throws `AIError.noProviderAvailable`.
+///
+/// - Parameter request: The AI request containing prompt and privacy requirements
+/// - Returns: AI response from the selected provider
+/// - Throws: `AIError.noProviderAvailable` if no suitable provider found
+///          `AIError.privacyViolation` if privacy requirements cannot be met
+///
+/// Example:
+/// ```swift
+/// let router = AIRouter()
+/// router.addProvider(mlxProvider)
+///
+/// let request = AIRequest(
+///     prompt: "Hello",
+///     privacy: .requireOnDevice
+/// )
+/// let response = try await router.chat(request: request)
+/// print(response.content)
+/// ```
+public func chat(request: AIRequest) async throws -> AIResponse {
+    // Implementation
+}
+```
+
+**C# docstrings (XML documentation):**
+```csharp
+/// <summary>
+/// Manages player inventory and item transactions.
+/// </summary>
+/// <remarks>
+/// Thread-safe implementation using lock-free collections.
+/// Items are persisted to disk on every change.
+/// </remarks>
+/// <example>
+/// <code>
+/// var inventory = new Inventory(player);
+/// inventory.AddItem(sword, quantity: 1);
+/// var hasItem = inventory.Contains(sword);
+/// </code>
+/// </example>
+public class Inventory {
+    /// <summary>
+    /// Adds an item to the inventory.
+    /// </summary>
+    /// <param name="item">The item to add</param>
+    /// <param name="quantity">Number of items to add (default: 1)</param>
+    /// <returns>True if item was added, false if inventory is full</returns>
+    public bool AddItem(Item item, int quantity = 1) {
+        // Implementation
+    }
+}
+```
+
+**GDScript docstrings:**
+```gdscript
+## Manages the game grid and block placement.
+##
+## The grid tracks occupied cells, validates moves, and handles
+## block animations. Grid size adapts to viewport dimensions.
+##
+## Example:
+##   var grid = Grid.new(8, 12)  # 8x12 grid
+##   if grid.can_place_block(block, x, y):
+##       grid.place_block(block, x, y)
+class_name Grid extends Node2D
+
+## Checks if a block can be placed at the given position.
+## [br][br]
+## Parameters:
+## - block: The block to place
+## - x: Grid column (0-based)
+## - y: Grid row (0-based)
+## [br][br]
+## Returns: true if position is valid and unoccupied
+func can_place_block(block: Block, x: int, y: int) -> bool:
+    # Implementation
+    pass
 ```
 
 ---
