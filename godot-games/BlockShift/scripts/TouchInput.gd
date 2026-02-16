@@ -59,9 +59,11 @@ func _handle_mouse_button(event: InputEventMouseButton) -> void:
 		_is_touching = true
 		var grid_pos := grid.world_to_grid(event.position)
 		_selected_block_id = grid.get_block_at(grid_pos)
+		print("TouchInput: Mouse pressed at ", event.position, " -> grid ", grid_pos, " -> block '", _selected_block_id, "'")
 		if _selected_block_id != "" and grid.blocks.has(_selected_block_id):
 			grid.blocks[_selected_block_id].set_highlight(true)
 	else:
+		print("TouchInput: Mouse released, finishing swipe")
 		_finish_swipe(event.position)
 
 
@@ -85,6 +87,7 @@ func _finish_swipe(end_pos: Vector2) -> void:
 
 func _emit_swipe(delta: Vector2) -> void:
 	if _selected_block_id == "":
+		print("TouchInput: No block selected, ignoring swipe")
 		return
 
 	var direction: Vector2i
@@ -93,6 +96,7 @@ func _emit_swipe(delta: Vector2) -> void:
 	else:
 		direction = Vector2i(0, 1) if delta.y > 0 else Vector2i(0, -1)
 
+	print("TouchInput: Emitting swipe for block '", _selected_block_id, "' in direction ", direction)
 	swipe_detected.emit(_selected_block_id, direction)
 
 	# Clear state after swipe
