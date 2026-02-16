@@ -4,6 +4,30 @@ This file contains mandatory rules for AI agents working on this project.
 
 ---
 
+## Team Collaboration
+
+### Using Teams of Agents
+- **Always use teams of agents for parallel work whenever possible**
+- Create a plan before executing with teams
+- Delegate independent tasks to specialized agents
+- Coordinate through team lead for dependencies
+
+**When to use teams:**
+- Multiple independent tasks (iOS testing + code formatting)
+- Different technology domains (Swift + Godot/Unity)
+- Research + implementation in parallel
+- Large features requiring specialization
+
+**Team workflow:**
+1. Create team with `TeamCreate`
+2. Define clear tasks with `TaskCreate`
+3. Spawn agents with specific responsibilities
+4. Assign tasks to agents
+5. Coordinate and review agent work
+6. Shutdown team with graceful cleanup
+
+---
+
 ## Resource Management
 
 ### Simulators
@@ -81,6 +105,199 @@ This file contains mandatory rules for AI agents working on this project.
 
 ---
 
+## Technology-Specific Best Practices
+
+### Swift & iOS Development
+
+**Modern Language Features**
+- Use Swift 6+ features: async/await, actors, strict concurrency
+- Adopt SwiftUI alongside UIKit incrementally
+- Leverage property wrappers (@State, @Published, @Environment)
+- Use Result type for explicit error handling
+
+**Architecture Patterns**
+- Prefer MVVM with SwiftUI for clear separation
+- Use Combine or async/await for reactive programming
+- Implement dependency injection for testability
+- Keep view controllers focused and lightweight
+
+**Performance**
+- Never block the main thread
+- Profile with Instruments regularly (Time Profiler, Allocations)
+- Use lazy loading for expensive operations
+- Optimize image loading and caching
+
+**Common Pitfalls to Avoid**
+- Hardcoding strings (breaks localization)
+- Neglecting memory profiling (causes leaks)
+- Strong reference cycles with closures (use `[weak self]`)
+- Force unwrapping optionals without validation
+
+**Sources:**
+- [Medium: How To Learn Swift in 2026](https://medium.com/@3daysofswift/how-to-learn-swift-in-2026-a-smart-path-for-ios-developers-39dbbf9ac48b)
+- [Booma Studio: Ultimate Guide to iOS App Development 2026](https://boomastudio.com/blog/ultimate-guide-ios-app-development-2026/)
+
+---
+
+### C# Development
+
+**Modern C# Practices**
+- Use latest C# features (.NET 9+)
+- Leverage nullable reference types for safety
+- Use pattern matching for cleaner code
+- Apply LINQ for data transformations
+
+**Naming Conventions**
+- PascalCase for classes, methods, properties
+- camelCase for parameters and local variables
+- Prefix private fields with underscore (optional)
+- Use meaningful, descriptive names
+
+**Code Organization**
+- Declare member variables at top of class
+- Group related functionality together
+- Use regions sparingly (prefer small classes)
+- Keep methods focused and single-purpose
+
+**Error Handling**
+- Only catch exceptions you can handle
+- Avoid catching general Exception
+- Use specific exception types
+- Log exceptions with context
+
+**Testing**
+- Write unit tests using xUnit, NUnit, or MSTest
+- Test public APIs and business logic
+- Use mocking for external dependencies
+- Aim for high code coverage on critical paths
+
+**Sources:**
+- [Medium: Modern Software Development with C# in 2026](https://medium.com/@kerimkkara/modern-software-development-with-c-in-2026-whats-new-in-net-9-and-best-practices-f920d83a1d70)
+- [Microsoft: .NET Coding Conventions](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions)
+
+---
+
+### Unity Game Development
+
+**Code Best Practices**
+- **Avoid**: `Invoke()`, `SendMessage()` (hard to track, poor performance)
+- **Use**: Coroutines, direct method calls, events
+- **Avoid**: Strings for object identification
+- **Use**: References, enums, ScriptableObjects
+
+**Project Organization**
+- Divide large scenes into smaller collaborative scenes
+- Use prefabs extensively for reusability
+- Organize assets with clear folder structure
+- Use Assembly Definitions for faster compilation
+
+**Performance Optimization**
+- Profile early and often (Profiler, Frame Debugger)
+- Optimize draw calls with batching
+- Use object pooling for frequently instantiated objects
+- Implement LOD (Level of Detail) systems
+
+**AI and Automation (2026)**
+- Leverage ML-Agents for adaptive behaviors
+- Use Unity Muse for content generation
+- Implement AI-assisted testing pipelines
+- Utilize Unity AI Gateway for LLM integration
+
+**Production Priorities**
+- Address performance work early
+- Plan for platform-specific requirements
+- Make architectural decisions upfront
+- Build tools and telemetry systems early
+- Control dependencies strictly
+
+**Sources:**
+- [Juego Studio: Unity Game Development Guide 2026](https://www.juegostudio.com/blog/unity-game-development-guide-2025)
+- [Avangarde: Unity Coding Guidelines](https://avangarde-software.com/unity-coding-guidelines-basic-best-practices/)
+
+---
+
+### Godot 4 Game Development
+
+**Core Architecture**
+- Use GDScript for rapid development (Python-like)
+- C# supported for Unity developers
+- Keep code modular with signals for communication
+- Use scenes as reusable components
+
+**Physics (Godot 4.6+)**
+- Jolt Physics is now default for 3D (replaces Bullet)
+- Significantly improved 3D physics performance
+- IKModifier3D for advanced skeletal animation
+- Use physics layers for collision optimization
+
+**Animation Workflows**
+- AnimationTree for complex state machines
+- IK systems now first-class engine feature
+- Blend animations for smooth transitions
+- Use AnimationPlayer for simple sequences
+
+**Performance**
+- Profile with built-in performance monitor
+- Use VisibilityNotifier for culling
+- Optimize draw calls with MultiMesh
+- Implement object pooling for projectiles/particles
+
+**Learning Path**
+- Master game loops and delta time
+- Understand signal system for decoupling
+- Learn resource preloading patterns
+- Study scene instancing for modularity
+
+**Sources:**
+- [Godot Forum: Game Development Best Practices](https://forum.godotengine.org/t/game-development-best-practices/129540)
+- [Live Laugh Love: Godot 4.6 Features Guide 2026](https://www.live-laugh-love.world/blog/godot-46-features-complete-guide-2026/)
+
+---
+
+### iOS Mobile Game Optimization
+
+**Performance Optimization**
+- Use optimized algorithms and data structures
+- Profile regularly with Xcode Instruments
+- Minimize CPU load and memory usage
+- Reduce battery drain aggressively
+
+**Graphics Optimization**
+- Use texture atlases to reduce GPU calls
+- Compress textures (PVRTC for iOS - 75% memory reduction)
+- Implement sprite batching
+- Use Metal for graphics-intensive games
+
+**Memory Management**
+- Minimize garbage collection triggers
+- Use object pooling for frequent allocations
+- Release resources when not needed
+- Monitor memory warnings and respond
+
+**Device Compatibility**
+- Test on multiple iOS devices (old and new)
+- Support different screen sizes and resolutions
+- Maintain device compatibility matrix
+- Optimize for lowest target device
+
+**Battery Optimization**
+- Reduce screen brightness programmatically when needed
+- Scale visual quality based on battery level
+- Minimize background processing
+- Use efficient rendering techniques
+
+**Testing Strategy**
+- Test on real devices early and often
+- Use TestFlight for beta testing
+- Monitor crash reports and performance metrics
+- Implement automated performance tests
+
+**Sources:**
+- [Medium: Mobile Game Development for iOS](https://medium.com/@crocoapps/mobile-game-development-for-ios-best-practices-and-optimization-techniques-c4418b729ae5)
+- [Tech Lasi: Best Practices for Mobile Game Optimization 2026](https://techlasi.com/mobile/best-practices-for-mobile-game-optimization/)
+
+---
+
 ## Workflow Summary
 
 **When creating new code:**
@@ -122,3 +339,4 @@ ls docs/*-overview.md
 ---
 
 **Last Updated:** 2026-02-16
+**Version:** 2.0 (Added team workflow + technology best practices)
