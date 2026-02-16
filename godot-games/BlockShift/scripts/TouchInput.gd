@@ -17,7 +17,7 @@ func setup(game_grid: GameGrid) -> void:
 	print("TouchInput: Setup complete, grid = ", grid, ", has blocks: ", grid.blocks.size() if grid else 0)
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	print("TouchInput: Received input event: ", event.get_class())
 
 	if GameManager.state != GameManager.GameState.PLAYING:
