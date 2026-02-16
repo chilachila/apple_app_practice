@@ -47,3 +47,4 @@ targets:
         SWIFT_VERSION: "6.0"
         TEST_HOST: ""
         TEST_TARGET_NAME: AIChat
+        GENERATE_INFOPLIST_FILE: YES
