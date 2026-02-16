@@ -1,0 +1,121 @@
+Milestone 1: Vertical Slice - [PENDING MANUAL TESTING]
+
+==============================================================================
+SUCCESS CRITERIA CHECKLIST
+==============================================================================
+
+[ ] 1. Can complete level_001.json without crashes
+    Notes: _____________________________________________________________
+
+[ ] 2. Blocks move smoothly with animation (0.2s Tween, CUBIC easing)
+    Notes: _____________________________________________________________
+
+[ ] 3. Win detection triggers correctly
+    Notes: _____________________________________________________________
+
+[ ] 4. Move counter increments on valid moves only
+    Notes: _____________________________________________________________
+
+[ ] 5. Sounds play on block_slide and level_complete
+    Notes: _____________________________________________________________
+
+==============================================================================
+MANUAL TESTING PROCEDURE
+==============================================================================
+
+Step 1: Open Godot Editor
+Command: cd /Users/junmac/code/apple_app_practice/godot-games/BlockShift && open -a Godot project.godot
+
+Step 2: Run Gameplay Scene
+1. Select scenes/Gameplay.tscn in FileSystem dock
+2. Press F6 (or "Run Current Scene")
+
+Step 3: Play Through Level 001
+Level Data: level_001.json
+- Grid Size: 3×3
+- Blocks: 2 (block_a: red, block_b: blue)
+- Par: 6 moves
+- Solution: Move block_a right twice, block_b left twice
+
+Step 4: Verify Each Success Criterion
+Follow detailed instructions in milestone1-verification-instructions.md
+
+Step 5: Capture Screenshot
+- Timing: Right before level completes, or immediately after win detection
+- Method: Command+Shift+4, drag over game window
+- Save As: milestone1-vertical-slice.png
+- Move To: TestArtifacts/screenshots/
+
+Step 6: Update This File
+- Check off each criterion above
+- Add notes for any issues
+- Confirm screenshot location below
+
+Step 7: Commit Results
+Command: git add TestArtifacts/ plans/ && git commit -m "docs(godot): verify Milestone 1 - Vertical Slice complete"
+
+==============================================================================
+TESTING RESULTS
+==============================================================================
+
+Date Tested: _______________
+Godot Version: _______________
+
+Overall Result: [ ] PASS / [ ] FAIL
+
+Screenshot Location:
+[PENDING] TestArtifacts/screenshots/milestone1-vertical-slice.png
+
+Expected Warnings (OK):
+- "No WinScreen scene found, skipping transition" - WinScreen not implemented yet
+
+Unexpected Errors (Report Below):
+_______________________________________________________________________
+_______________________________________________________________________
+_______________________________________________________________________
+
+Additional Observations:
+_______________________________________________________________________
+_______________________________________________________________________
+_______________________________________________________________________
+
+==============================================================================
+LEVEL 001 QUICK REFERENCE
+==============================================================================
+
+Grid: 3×3
+Par: 6 moves
+
+Block A (Red):
+- Start: (0,0) top-left
+- Goal: (0,2) top-right
+- Allowed: right only
+
+Block B (Blue):
+- Start: (2,2) bottom-right
+- Goal: (2,0) bottom-left
+- Allowed: left only
+
+Optimal Solution (4 moves):
+1. A right → (0,1)
+2. A right → (0,2) GOAL
+3. B left → (2,1)
+4. B left → (2,0) GOAL
+
+==============================================================================
+NEXT ACTIONS
+==============================================================================
+
+After All Criteria Pass:
+1. ✅ Screenshot saved to TestArtifacts/screenshots/
+2. ✅ This file updated with results
+3. ✅ Commit: git add TestArtifacts/ plans/ && git commit -m "docs(godot): verify Milestone 1 - Vertical Slice complete"
+4. → Proceed to Milestone 2: Polish & Features
+
+If Any Criteria Fail:
+1. Document exact failure in "Unexpected Errors" section above
+2. Review corresponding script in godot-games/BlockShift/scripts/
+3. Fix issue and re-test
+4. DO NOT commit until all criteria pass
+
+==============================================================================
