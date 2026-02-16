@@ -46,6 +46,7 @@ func _load_settings() -> void:
 
 
 func play_sfx(sound_name: String) -> void:
+	print("AudioManager: play_sfx called for '", sound_name, "', mute=", _mute)
 	if _mute:
 		return
 
@@ -54,6 +55,7 @@ func play_sfx(sound_name: String) -> void:
 		return
 
 	var player: AudioStreamPlayer = _sfx_players[sound_name]
+	print("AudioManager: Playing sound '", sound_name, "', player=", player, ", stream=", player.stream)
 	if player.playing:
 		player.stop()
 	player.play()

@@ -14,14 +14,10 @@ const MIN_SWIPE_DISTANCE := 30.0
 
 func setup(game_grid: GameGrid) -> void:
 	grid = game_grid
-	print("TouchInput: Setup complete, grid = ", grid, ", has blocks: ", grid.blocks.size() if grid else 0)
 
 
 func _input(event: InputEvent) -> void:
-	print("TouchInput: Received input event: ", event.get_class())
-
 	if GameManager.state != GameManager.GameState.PLAYING:
-		print("TouchInput: GameManager state is not PLAYING, state = ", GameManager.state)
 		return
 
 	if event is InputEventScreenTouch:
@@ -30,10 +26,8 @@ func _input(event: InputEvent) -> void:
 		_handle_drag(event as InputEventScreenDrag)
 	# Also support mouse for desktop testing
 	elif event is InputEventMouseButton:
-		print("TouchInput: Handling mouse button")
 		_handle_mouse_button(event as InputEventMouseButton)
 	elif event is InputEventMouseMotion and _is_touching:
-		print("TouchInput: Handling mouse motion")
 		_handle_mouse_motion(event as InputEventMouseMotion)
 
 
@@ -65,11 +59,9 @@ func _handle_mouse_button(event: InputEventMouseButton) -> void:
 		_is_touching = true
 		var grid_pos := grid.world_to_grid(event.position)
 		_selected_block_id = grid.get_block_at(grid_pos)
-		print("TouchInput: Mouse pressed at ", event.position, " -> grid ", grid_pos, " -> block '", _selected_block_id, "'")
 		if _selected_block_id != "" and grid.blocks.has(_selected_block_id):
 			grid.blocks[_selected_block_id].set_highlight(true)
 	else:
-		print("TouchInput: Mouse released, finishing swipe")
 		_finish_swipe(event.position)
 
 
@@ -93,7 +85,6 @@ func _finish_swipe(end_pos: Vector2) -> void:
 
 func _emit_swipe(delta: Vector2) -> void:
 	if _selected_block_id == "":
-		print("TouchInput: No block selected, ignoring swipe")
 		return
 
 	var direction: Vector2i
@@ -102,7 +93,6 @@ func _emit_swipe(delta: Vector2) -> void:
 	else:
 		direction = Vector2i(0, 1) if delta.y > 0 else Vector2i(0, -1)
 
-	print("TouchInput: Emitting swipe for block '", _selected_block_id, "' in direction ", direction)
 	swipe_detected.emit(_selected_block_id, direction)
 
 	# Clear state after swipe
