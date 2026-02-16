@@ -9,9 +9,9 @@ enum State { IDLE, SLIDING, LOCKED }
 
 var block_id: String = ""
 var grid_pos: Vector2i = Vector2i.ZERO
-var block_color: Color = Color.WHITE
-var cell_size: float = 80.0
 var state: State = State.IDLE
+var _color: Color = Color.WHITE
+var _size: float = 80.0
 
 @onready var _tween: Tween
 
@@ -20,7 +20,7 @@ func _draw() -> void:
 	var padding := 4.0
 	var rect := Rect2(
 		Vector2(padding, padding),
-		Vector2(cell_size - padding * 2, cell_size - padding * 2)
+		Vector2(_size - padding * 2, _size - padding * 2)
 	)
 
 	# Shadow (offset below and right)
@@ -31,25 +31,25 @@ func _draw() -> void:
 	draw_rect(shadow_rect, shadow_color, true)
 
 	# Block body
-	draw_rect(rect, block_color, true)
+	draw_rect(rect, _color, true)
 
 	# Highlight (lightened top-left edge)
-	var highlight_color := block_color.lightened(0.3)
+	var highlight_color := _color.lightened(0.3)
 	var highlight_thickness := 3.0
 	draw_line(rect.position, rect.position + Vector2(rect.size.x, 0), highlight_color, highlight_thickness)
 	draw_line(rect.position, rect.position + Vector2(0, rect.size.y), highlight_color, highlight_thickness)
 
 	# Border (darkened outline)
-	var border_color := block_color.darkened(0.3)
+	var border_color := _color.darkened(0.3)
 	var border_thickness := 2.0
 	draw_rect(rect, border_color, false)
 
 
-func setup(id: String, color_hex: String, grid_position: Vector2i, size: float) -> void:
+func setup(id: String, color_hex: String, pos: Vector2i, cell_size: float) -> void:
 	block_id = id
-	block_color = Color(color_hex)
-	grid_pos = grid_position
-	cell_size = size
+	_color = Color(color_hex)
+	grid_pos = pos
+	_size = cell_size
 	position = grid_to_world(grid_pos)
 	queue_redraw()
 
@@ -76,7 +76,7 @@ func _on_slide_done() -> void:
 
 
 func grid_to_world(gpos: Vector2i) -> Vector2:
-	return Vector2(gpos.x * cell_size, gpos.y * cell_size)
+	return Vector2(gpos.x * _size, gpos.y * _size)
 
 
 func set_highlight(enabled: bool) -> void:
