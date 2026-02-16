@@ -14,10 +14,14 @@ const MIN_SWIPE_DISTANCE := 30.0
 
 func setup(game_grid: GameGrid) -> void:
 	grid = game_grid
+	print("TouchInput: Setup complete, grid = ", grid, ", has blocks: ", grid.blocks.size() if grid else 0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	print("TouchInput: Received input event: ", event.get_class())
+
 	if GameManager.state != GameManager.GameState.PLAYING:
+		print("TouchInput: GameManager state is not PLAYING, state = ", GameManager.state)
 		return
 
 	if event is InputEventScreenTouch:
@@ -26,8 +30,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_handle_drag(event as InputEventScreenDrag)
 	# Also support mouse for desktop testing
 	elif event is InputEventMouseButton:
+		print("TouchInput: Handling mouse button")
 		_handle_mouse_button(event as InputEventMouseButton)
 	elif event is InputEventMouseMotion and _is_touching:
+		print("TouchInput: Handling mouse motion")
 		_handle_mouse_motion(event as InputEventMouseMotion)
 
 
