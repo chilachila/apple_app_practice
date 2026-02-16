@@ -8,7 +8,9 @@
 
 **Tech Stack:** Swift 6.2, SwiftUI, SPM, XcodeGen, xcodebuild, xcrun simctl, XCUITest, os_log
 
-**Current system state:** macOS 26.0.1, Apple Silicon (arm64), 16GB RAM, Swift 6.2.3, Command Line Tools only (no full Xcode), no XcodeGen, no simulators.
+**MCP Tools:** XcodeBuildMCP (build/test/debug automation), ios-simulator-mcp (UI interaction/QA). See `plans/2026-02-15/mcp-tools/` for detailed reference docs.
+
+**Current system state:** macOS 26.0.1, Apple Silicon (arm64), 16GB RAM, Swift 6.2.3, Command Line Tools only (no full Xcode), no XcodeGen, no simulators, no MCP tools.
 
 ---
 
@@ -76,7 +78,60 @@ xcodebuild -version && xcrun simctl list devicetypes | head -5 && xcodegen --ver
 
 Expected: Xcode version, simulator device types, XcodeGen version, Swift version — all present.
 
-**Step 8: Commit — no files changed, but note in README**
+**Step 8: Install XcodeBuildMCP**
+
+Run:
+```bash
+brew tap getsentry/xcodebuildmcp
+brew install xcodebuildmcp
+```
+
+Register with Claude Code:
+```bash
+claude mcp add --transport stdio XcodeBuildMCP -- xcodebuildmcp mcp
+```
+
+Optional — install agent CLI skill:
+```bash
+curl -fsSL https://raw.githubusercontent.com/getsentry/XcodeBuildMCP/v2.0.7/scripts/install-skill.sh -o install-skill.sh && bash install-skill.sh
+```
+
+Verify:
+```bash
+xcodebuildmcp --version
+```
+
+Expected: Version number (v2.0.7 or later).
+
+**Step 9: Install ios-simulator-mcp**
+
+Install Facebook IDB dependency:
+```bash
+pip3 install fb-idb
+```
+
+Register with Claude Code:
+```bash
+claude mcp add ios-simulator npx ios-simulator-mcp
+```
+
+Verify:
+```bash
+idb --version
+```
+
+Expected: IDB version number. MCP server will be started automatically by Claude Code when needed.
+
+**Step 10: Verify MCP tools**
+
+Run:
+```bash
+claude mcp list
+```
+
+Expected: Both `XcodeBuildMCP` and `ios-simulator` listed.
+
+**Step 11: Commit — no files changed, but note in README**
 
 No commit needed — this is environment setup only.
 
@@ -2923,7 +2978,7 @@ git commit -m "chore: Phase 1 complete — Swift Apps infrastructure validated e
 
 | Task | What | Commit |
 |---|---|---|
-| 0 | Prerequisites — install Xcode + XcodeGen | (no commit — env setup) |
+| 0 | Prerequisites — install Xcode, XcodeGen, XcodeBuildMCP, ios-simulator-mcp | (no commit — env setup) |
 | 1 | .gitignore, README, directory scaffolding | `feat: add project foundation` |
 | 2 | Simulator config, shared game specs, level files | `feat: add simulator config and shared game specs` |
 | 3 | CoreLogging package (AppLog, LogExporter) | `feat: add CoreLogging package` |
