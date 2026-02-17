@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": 1,
+  "name": "First Steps",
+  "grid_size": [3, 3],
+  "blocks": [
+    {"id": "a", "color": "#FF6B6B", "position": [0, 0]},
+    {"id": "b", "color": "#4ECDC4", "position": [1, 0]}
+  ],
+  "target": [
+    {"id": "a", "position": [2, 2]},
+    {"id": "b", "position": [1, 1]}
+  ],
+  "par_moves": 6,
+  "time_limit_seconds": null
+}
