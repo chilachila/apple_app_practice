@@ -9,6 +9,8 @@ extends Control
 @onready var menu_button: Button = %MenuButton
 
 func _ready() -> void:
+	next_button.text = tr("BUTTON_NEXT_LEVEL")
+	menu_button.text = tr("BUTTON_LEVEL_SELECT")
 	next_button.pressed.connect(_on_next_pressed)
 	menu_button.pressed.connect(_on_menu_pressed)
 	# Accessibility
@@ -22,14 +24,14 @@ func _display_stats() -> void:
 	var time := GameManager.elapsed_time
 	var par := GameManager.get_par_moves()
 
-	level_label.text = "Level %d Complete!" % level_id
-	moves_label.text = "Moves: %d" % moves
-	par_label.text = "Par: %d" % par
-	time_label.text = "Time: %s" % _format_time(time)
+	level_label.text = (tr("LABEL_LEVEL") % level_id) + " " + tr("LABEL_LEVEL_COMPLETE")
+	moves_label.text = tr("LABEL_MOVES") % moves
+	par_label.text = tr("LABEL_PAR") % par
+	time_label.text = tr("LABEL_TIME") % _format_time(time)
 
 	# Show performance evaluation
 	if moves <= par:
-		moves_label.text += " ⭐"  # Under par
+		moves_label.text += " " + tr("LABEL_UNDER_PAR")
 
 func _format_time(seconds: float) -> String:
 	var mins := int(seconds) / 60

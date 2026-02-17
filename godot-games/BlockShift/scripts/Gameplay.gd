@@ -39,9 +39,9 @@ func _setup_grid() -> void:
 
 
 func _setup_hud() -> void:
-	level_label.text = "Level %d" % GameManager.current_level_id
-	move_label.text = "Moves: 0"
-	par_label.text = "Par: %d" % GameManager.get_par_moves()
+	level_label.text = tr("LABEL_LEVEL") % GameManager.current_level_id
+	move_label.text = tr("LABEL_MOVES") % 0
+	par_label.text = tr("LABEL_PAR") % GameManager.get_par_moves()
 	_time_limit = GameManager.get_time_limit()
 	if _time_limit < 0:
 		timer_label.visible = false
@@ -63,6 +63,9 @@ func _setup_pause_menu() -> void:
 	var resume_btn: Button = pause_menu.get_node("VBox/ResumeButton")
 	var restart_btn: Button = pause_menu.get_node("VBox/RestartButton")
 	var quit_btn: Button = pause_menu.get_node("VBox/QuitButton")
+	resume_btn.text = tr("BUTTON_RESUME")
+	restart_btn.text = tr("BUTTON_RESTART")
+	quit_btn.text = tr("BUTTON_QUIT")
 	resume_btn.pressed.connect(_on_resume_pressed)
 	restart_btn.pressed.connect(_on_restart_pressed)
 	quit_btn.pressed.connect(_on_quit_pressed)
@@ -88,7 +91,7 @@ func _on_swipe(block_id: String, direction: Vector2i) -> void:
 
 
 func _on_move_made(count: int) -> void:
-	move_label.text = "Moves: %d" % count
+	move_label.text = tr("LABEL_MOVES") % count
 
 
 func _on_puzzle_solved() -> void:

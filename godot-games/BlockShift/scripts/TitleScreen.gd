@@ -5,6 +5,7 @@ extends Control
 
 
 func _ready() -> void:
+	play_button.text = tr("BUTTON_PLAY")
 	play_button.pressed.connect(_on_play_pressed)
 	# Accessibility
 	play_button.tooltip_text = "Start playing Block Shift"
