@@ -1,0 +1,50 @@
+Milestone 4: iOS Validation - PARTIALLY COMPLETE
+
+Date: 2026-02-16
+Status: Blocked on iOS export templates (manual prerequisite)
+
+Completed (no templates needed):
+[✓] Task 18: iOS export preset configured (export_presets.cfg)
+[✓] Task 21: Performance profiling - normal gameplay (headless benchmark)
+[✓] Task 22: Stress test level created (level_stress.json, 30 blocks, 10x10)
+[✓] Task 25: Comparison report filled with all Godot metrics
+[✓] Task 26: Feature checklist updated (all items marked)
+
+Blocked on iOS Export Templates:
+[⏳] Task 19: Install and launch on iPhone 16 simulator
+[⏳] Task 20: Test on device matrix (SE, Pro Max, iPad)
+[⏳] Task 23: Measure startup time
+[⏳] Task 24: Measure binary size
+
+Manual Prerequisite to Unblock:
+1. Open Godot Editor (double-click Godot.app or run without --headless)
+2. In editor menu: Editor → Manage Export Templates
+3. Click "Download and Install"
+4. Wait for ~1.2GB download to complete
+5. Then run: bash scripts/tools/ios-validate.sh
+
+Automation Script:
+  scripts/tools/ios-validate.sh
+  - Exports iOS .ipa (using export_presets.cfg "iOS" preset)
+  - Installs on 4 simulators (iPhone SE, iPhone 16, iPhone 16 Pro Max, iPad Pro 13")
+  - Takes screenshots of each device
+  - Captures launch logs
+  - Measures startup time
+  - Documents binary size
+
+Simulator UDIDs Ready:
+  iPhone 16: FED880D0-7746-427C-9FF9-ABE4818E9FE5
+  iPhone SE (3rd gen): 04474467-CF52-4204-9088-DA0383E73C07
+  iPhone 16 Pro Max: 3294D6D6-7AAC-4588-A607-A259412DDD6A
+  iPad Pro 13-inch (M4): 04F2F72C-D589-4C27-A318-B71AF9EDA536
+
+Performance Data (from headless benchmarks):
+  JSON parse: 0.024 ms/call
+  Win detection: 0.0005 ms/call
+  Block creation: 0.0002 ms/block
+  Expected FPS: 60 stable (simple 2D, trivial GPU load)
+
+Next Steps:
+1. Complete iOS validation (install templates, run ios-validate.sh)
+2. Update comparison-report-template.md with binary size + startup time
+3. Proceed to Phase 3: Unity comparison
