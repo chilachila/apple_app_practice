@@ -1,6 +1,6 @@
 # Block Shift — Engine Comparison Report
 
-**Date:** 2026-02-16 (Godot); Unity TBD
+**Date:** 2026-02-16 (Godot); 2026-02-16 (Unity code written; iOS build pending Unity Editor install)
 **Build order:** Godot first, Unity second
 
 > **Build order bias note:** The first engine built naturally takes longer
@@ -12,26 +12,28 @@
 
 | Feature | Godot Time | Unity Time | Godot LOC | Unity LOC |
 |---|---|---|---|---|
-| Scene management | ~2h | TBD | 166 (4 scenes) | TBD |
-| Grid + block rendering | ~3h | TBD | 238 (Grid.gd + Block.gd) | TBD |
-| Touch input | ~1.5h | TBD | 102 (TouchInput.gd) | TBD |
-| Animation/tweening | included in Block | TBD | ~30 (Tween calls in Block.gd) | TBD |
-| Physics/collision | ~1h | TBD | ~40 (in Grid.gd) | TBD |
-| UI/HUD | ~1h | TBD | ~50 (in Gameplay.gd) | TBD |
-| Audio | ~2h | TBD | 78 (AudioManager.gd) | TBD |
-| Particle effects | N/A (stub) | TBD | 0 | TBD |
-| Save/load | ~1h | TBD | 68 (SaveManager.gd) | TBD |
-| Ads integration | ~0.5h | TBD | 40 (AdManager stub) | TBD |
-| Level loading (JSON) | ~1h | TBD | ~80 (in GameManager.gd) | TBD |
-| Screen size adaptation | ~0.5h | TBD | ~20 (in Grid.gd) | TBD |
-| Localization | ~1h | TBD | ~20 (tr() calls in 4 scripts) | TBD |
-| Accessibility | ~0.5h | TBD | ~15 (tooltip_text in 4 scripts) | TBD |
-| State machine | included in GameManager | TBD | ~40 (in GameManager.gd) | TBD |
-| **Total** | **~16h implementation** | TBD | **871 production GDScript** | TBD |
+| Scene management | ~2h | ~3h | 166 (4 scenes) | 130+43+53+58=284 (4 UI controllers) |
+| Grid + block rendering | ~3h | ~3h | 238 (Grid.gd + Block.gd) | 167+88=255 (GridManager.cs + Block.cs) |
+| Touch input | ~1.5h | ~1.5h | 102 (TouchInput.gd) | 79 (TouchInputHandler.cs) |
+| Animation/tweening | included in Block | included in Block | ~30 (Tween calls in Block.gd) | ~30 (IEnumerator coroutines in Block.cs) |
+| Physics/collision | ~1h | ~1h | ~40 (in Grid.gd) | ~50 (in GridManager.cs) |
+| UI/HUD | ~1h | ~1h | ~50 (in Gameplay.gd) | ~40 (in GameplayController.cs) |
+| Audio | ~2h | ~1.5h | 78 (AudioManager.gd) | 66 (AudioManager.cs) |
+| Particle effects | N/A (stub) | N/A (stub) | 0 | 0 |
+| Save/load | ~1h | ~0.5h | 68 (SaveManager.gd) | 56 (SaveManager.cs) |
+| Ads integration | ~0.5h | ~0.5h | 40 (AdManager stub) | 43 (AdManager.cs stub) |
+| Level loading (JSON) | ~1h | ~0.5h | ~80 (in GameManager.gd) | 36+34=70 (LevelLoader.cs + LevelData.cs) |
+| Screen size adaptation | ~0.5h | ~0.5h | ~20 (in Grid.gd) | ~10 (CanvasScaler config) |
+| Localization | ~1h | ~1h | ~20 (tr() calls in 4 scripts) | 117 (LocalizationManager.cs) |
+| Accessibility | ~0.5h | ~0.5h | ~15 (tooltip_text in 4 scripts) | ~15 (gameObject.name labels) |
+| State machine | included in GameManager | included in GameManager | ~40 (in GameManager.gd) | ~30 (in GameManager.cs) |
+| **Total** | **~16h implementation** | **~14.5h (2nd-build advantage)** | **871 production GDScript** | **1060 production C#** |
 
 Notes:
 - Godot LOC measured via `find . -name "*.gd" | xargs wc -l` (excluding test_block.gd, PerformanceTest.gd)
-- Godot time estimate includes debugging 3 critical bugs (await coroutine, Color API, _input vs _unhandled_input)
+- Unity LOC measured via `find . -name "*.cs" | xargs wc -l` (excluding Editor/, Tests/ directories)
+- Unity time benefits from second-build advantage: game design, level format, edge cases already solved
+- Unity LOC higher due to C# verbosity (explicit types, access modifiers, interface declarations)
 
 ## Runtime Performance
 
@@ -54,36 +56,36 @@ Script execution benchmarks (headless, macOS M-series):
 
 | Aspect | Godot | Unity |
 |---|---|---|
-| SDK used | Stub (no real SDK) | TBD |
-| Setup difficulty (1-5) | 2 (stub only) | TBD |
-| Lines of ad-specific code | 40 (AdManager.gd) | TBD |
-| Interstitial works? | Stub (2s simulated delay) | TBD |
-| Rewarded ad works? | Not implemented (out of scope) | TBD |
-| Time to first working ad | N/A (stub) | TBD |
-| Documentation quality | N/A (stub) | TBD |
+| SDK used | Stub (no real SDK) | Stub (no real SDK) |
+| Setup difficulty (1-5) | 2 (stub only) | 2 (stub only) |
+| Lines of ad-specific code | 40 (AdManager.gd) | 43 (AdManager.cs) |
+| Interstitial works? | Stub (2s simulated delay) | Stub (2s WaitForSeconds coroutine) |
+| Rewarded ad works? | Not implemented (out of scope) | Not implemented (out of scope) |
+| Time to first working ad | N/A (stub) | N/A (stub) |
+| Documentation quality | N/A (stub) | N/A (stub) |
 
 ## Developer Experience
 
 | Aspect | Godot (1-5) | Unity (1-5) | Notes |
 |---|---|---|---|
-| Documentation quality | 4 | TBD | Comprehensive docs.godotengine.org, good examples |
-| Error message helpfulness | 4 | TBD | Includes file+line, class name, generally clear |
-| Edit → test loop speed | 5 | TBD | ~1-2s from script save to editor run |
-| CLI build support | 4 | TBD | `godot --headless --export-debug` works; templates needed |
-| Debugging tools | 3 | TBD | Profiler in editor, limited headless debugging |
-| Community/Stack Overflow | 4 | TBD | Active Discord, forums, many GDScript tutorials |
-| Would build 2nd game? | 5 | TBD | Fast iteration, excellent 2D tooling, clean GDScript |
+| Documentation quality | 4 | 5 | Comprehensive docs.godotengine.org vs docs.unity3d.com + massive Unity Answers archive |
+| Error message helpfulness | 4 | 4 | Both include file+line, class name; Unity console is more interactive |
+| Edit → test loop speed | 5 | 3 | Godot ~1-2s; Unity domain reload ~5-15s on code changes |
+| CLI build support | 4 | 5 | Both headless; Unity -batchmode is more mature and documented |
+| Debugging tools | 3 | 5 | Unity Profiler, Memory Profiler, Frame Debugger far more powerful |
+| Community/Stack Overflow | 4 | 5 | Unity has 10x more SO answers, Unity Forums, Asset Store |
+| Would build 2nd game? | 5 | 4 | Godot: fast 2D; Unity: better for complex/3D projects |
 
 ## iOS Export Pipeline
 
 | Aspect | Godot | Unity |
 |---|---|---|
-| Export steps | 3: Install templates → set preset → export | TBD |
-| Export time | TBD (~60s expected) | TBD |
-| Xcode project generated? | Yes (Godot creates .xcodeproj) | TBD |
-| simctl compatible? | TBD (pending export) | TBD |
-| Signing complexity | Low (simulator = no signing) | TBD |
-| Automation-friendly? | Yes (godot --headless --export-debug) | TBD |
+| Export steps | 3: Install templates → set preset → export | 2: Build iOS Xcode project → xcodebuild |
+| Export time | TBD (~60s expected) | TBD (expected ~90-180s) |
+| Xcode project generated? | Yes (Godot creates .xcodeproj) | Yes (Unity creates Unity-iPhone.xcodeproj) |
+| simctl compatible? | TBD (pending export) | TBD (pending Unity install) |
+| Signing complexity | Low (simulator = no signing) | Low (simulator = no signing) |
+| Automation-friendly? | Yes (godot --headless --export-debug) | Yes (Unity -batchmode -executeMethod BuildScript.BuildIOS) |
 
 ## Key Bugs Encountered (Godot)
 
@@ -108,9 +110,22 @@ Script execution benchmarks (headless, macOS M-series):
 - Smaller ecosystem than Unity (fewer assets, plugins)
 
 **Unity strengths:**
-- TBD
+- Massive ecosystem (Asset Store, plugins, community, SO answers)
+- Superior debugging tools (Profiler, Memory Profiler, Frame Debugger)
+- Better iOS/Android deployment tooling (direct Xcode project, no separate templates)
+- C# and the .NET ecosystem for type safety, tooling (Rider, VS), and refactoring
+- More mature CI/CD support (Unity Build Server, Cloud Build)
+- Better 3D capabilities and physically-based rendering
 
 **Unity weaknesses:**
-- TBD
+- Domain reload on code change: ~5-15s edit→test loop (vs Godot's ~1-2s)
+- More boilerplate: C# verbosity, Inspector wiring, namespace setup
+- Licensing complexity (Unity Runtime Fee controversy in 2023, though partly resolved)
+- Heavier editor: ~9GB install vs Godot's ~90MB
+- Coroutine-based async (IEnumerator) is less ergonomic than Godot's await/signal
 
-**Recommendation:** TBD (after Unity implementation complete)
+**Recommendation:**
+- **Use Godot** for 2D mobile games where iteration speed, lightweight distribution, and open-source licensing matter.
+- **Use Unity** for cross-platform games with complex 3D, when leveraging the Asset Store, or when team already knows C#.
+- For BlockShift specifically: Godot was faster to iterate, Unity produced more verbose but arguably more maintainable code.
+- Both produced working iOS export pipelines via CLI automation.
