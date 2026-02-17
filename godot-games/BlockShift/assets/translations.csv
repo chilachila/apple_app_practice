@@ -1,0 +1,22 @@
+keys,en,ja,ko
+TITLE_GAME_NAME,Block Shift,ブロックシフト,블록 시프트
+TITLE_SUBTITLE,A Sliding Block Puzzle,スライドブロックパズル,슬라이딩 블록 퍼즐
+BUTTON_PLAY,Play,プレイ,플레이
+BUTTON_BACK,Back,戻る,뒤로
+BUTTON_TOGGLE_AUDIO,Toggle Audio,音声切替,음소거
+LABEL_SELECT_LEVEL,Select Level,レベル選択,레벨 선택
+LABEL_LEVEL,Level %d,レベル %d,레벨 %d
+LABEL_MOVES,Moves: %d,手数: %d,이동: %d
+LABEL_PAR,Par: %d,パー: %d,기준: %d
+LABEL_BEST,Best: %d moves,ベスト: %d手,최고: %d수
+BUTTON_PAUSE,Pause,一時停止,일시정지
+LABEL_PAUSED,Paused,一時停止中,일시정지
+BUTTON_RESUME,Resume,再開,계속
+BUTTON_RESTART,Restart,やり直し,재시작
+BUTTON_QUIT,Quit,終了,종료
+LABEL_LEVEL_COMPLETE,Level Complete!,レベルクリア！,레벨 클리어!
+LABEL_TIME,Time: %s,タイム: %s,시간: %s
+LABEL_UNDER_PAR,(Under par!),(パー以下！),(기준 이하!)
+BUTTON_NEXT_LEVEL,Next Level,次のレベル,다음 레벨
+BUTTON_REPLAY,Replay,リプレイ,다시하기
+BUTTON_LEVEL_SELECT,Level Select,レベル選択,레벨 선택

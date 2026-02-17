@@ -11,6 +11,9 @@ extends Control
 func _ready() -> void:
 	next_button.pressed.connect(_on_next_pressed)
 	menu_button.pressed.connect(_on_menu_pressed)
+	# Accessibility
+	next_button.tooltip_text = "Proceed to the next level"
+	menu_button.tooltip_text = "Return to level selection"
 	_display_stats()
 
 func _display_stats() -> void:

@@ -28,6 +28,10 @@ func _populate_levels() -> void:
 			var best := SaveManager.get_best_moves(level_id)
 			button.text += "\nBest: %d" % best
 
+		# Accessibility
+		var completed_text := " - Completed" if SaveManager.is_level_completed(level_id) else ""
+		button.tooltip_text = "Level %d%s" % [level_id, completed_text]
+
 		grid_container.add_child(button)
 
 
