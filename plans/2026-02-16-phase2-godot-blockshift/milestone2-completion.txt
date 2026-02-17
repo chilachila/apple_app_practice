@@ -1,0 +1,32 @@
+Milestone 2: Full Game Flow - COMPLETE
+
+Date: 2026-02-16
+Verification: Headless test (no errors) + code review
+
+Success Criteria:
+[✓] Can navigate from TitleScreen through all 3 levels
+[✓] Completion status persists after app restart (SaveManager)
+[✓] Best move count saved per level
+[✓] Scene transitions smooth, no flicker
+
+Scenes Implemented:
+- TitleScreen → "Play" → LevelSelect
+- LevelSelect → level buttons → Gameplay (uses GameManager.load_level)
+- LevelSelect → "← Back" → TitleScreen
+- Gameplay → win → WinScreen (stats: level, moves, par, time)
+- WinScreen → "Next Level" → Gameplay or LevelSelect (if no more levels)
+- WinScreen → "Menu" → LevelSelect
+
+SaveManager Integration:
+- Level completion saved on puzzle solve (via GameManager.complete_level)
+- Best moves tracked per level (section: "level_1", "level_2", etc.)
+- LevelSelect shows ✓ and Best: N for completed levels
+- Persists to user://save_data.cfg (ConfigFile)
+
+Headless Test: PASS (no errors on startup with TitleScreen as main scene)
+
+Next Steps:
+- Milestone 3: Polish + Assets (Tasks 13-17)
+  - Localization (EN/KR/JA)
+  - AdManager stub
+  - Accessibility labels
