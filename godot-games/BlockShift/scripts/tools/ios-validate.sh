@@ -1,127 +1,159 @@
 #!/usr/bin/env bash
 # iOS Validation Script — Tasks 19-24
-# Run this after installing Godot iOS export templates:
-#   Godot Editor → Editor → Manage Export Templates → Download
+# Run this after installing Godot iOS export templates.
+# Template install: bash /tmp/install_godot_templates.sh
 #
-# Usage: cd godot-games/BlockShift && bash scripts/tools/ios-validate.sh
+# Godot iOS export creates an Xcode project → we build .app → install on simulators
+#
+# Usage: cd /path/to/apple_app_practice && bash godot-games/BlockShift/scripts/tools/ios-validate.sh
 
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ARTIFACTS_DIR="$PROJECT_DIR/TestArtifacts"
-SCREENSHOTS_DIR="$ARTIFACTS_DIR/screenshots"
-LOGS_DIR="$ARTIFACTS_DIR/logs"
-BUILD_DIR="$PROJECT_DIR/build"
+REPO_ROOT="$(cd "$PROJECT_DIR/../.." && pwd)"
+ARTIFACTS_BASE="$REPO_ROOT/TestArtifacts/$(date +%Y-%m-%d_%H%M%S)-godot-ios"
+SCREENSHOTS_DIR="$ARTIFACTS_BASE/screenshots"
+LOGS_DIR="$ARTIFACTS_BASE/logs"
+XCODE_DIR="$PROJECT_DIR/build/BlockShift-iOS"
 BUNDLE_ID="com.apppractice.blockshift"
 
-echo "=== BlockShift iOS Validation ==="
+echo "=== BlockShift Godot iOS Validation ==="
 echo "Project: $PROJECT_DIR"
+echo "Artifacts: $ARTIFACTS_BASE"
 echo ""
 
-# ─── STEP 1: Export iOS app ─────────────────────────────────────────────────
-echo "--- Task 18/19: Exporting iOS app ---"
-mkdir -p "$BUILD_DIR"
-time godot --headless --path "$PROJECT_DIR" --export-debug "iOS" "$BUILD_DIR/BlockShift.ipa"
-echo "✅ Export complete: $BUILD_DIR/BlockShift.ipa"
-ls -lh "$BUILD_DIR/BlockShift.ipa"
+mkdir -p "$SCREENSHOTS_DIR" "$LOGS_DIR"
 
-# ─── Task 24: Binary size ─────────────────────────────────────────────────────
+# ─── STEP 1: Verify templates ────────────────────────────────────────────────
+TEMPLATES_DIR="$HOME/Library/Application Support/Godot/export_templates/4.6.stable"
+if [[ ! -f "$TEMPLATES_DIR/ios.zip" ]]; then
+    echo "ERROR: iOS export template not found at $TEMPLATES_DIR/ios.zip"
+    echo "Run: bash /tmp/install_godot_templates.sh"
+    exit 1
+fi
+echo "✅ iOS template: $(du -sh "$TEMPLATES_DIR/ios.zip" | awk '{print $1}')"
+
+# ─── STEP 2: Export iOS Xcode project from Godot ─────────────────────────────
+echo ""
+echo "--- Task 19: Godot → Xcode project export ---"
+mkdir -p "$XCODE_DIR"
+
+# Godot exports an Xcode project to the output path
+# export_presets.cfg has: export_path="build/BlockShift.ipa", generate_simulator_build=true
+# The .ipa path is actually the output directory for the Xcode project
+time godot --headless --path "$PROJECT_DIR" --export-debug "iOS" "$XCODE_DIR/BlockShift.xcodeproj" 2>&1 | tail -5
+
+# Check what was created
+echo ""
+echo "Export output:"
+ls "$XCODE_DIR" 2>/dev/null | head -10
+
+# Find the Xcode project
+XCODEPROJ=$(find "$XCODE_DIR" -name "*.xcodeproj" -maxdepth 2 | head -1)
+if [[ -z "$XCODEPROJ" ]]; then
+    # Godot might have put it directly in build/
+    XCODEPROJ=$(find "$PROJECT_DIR/build" -name "*.xcodeproj" -maxdepth 3 | head -1)
+fi
+echo "Xcode project: ${XCODEPROJ:-not found}"
+
+# ─── STEP 3: Build .app from Xcode project ───────────────────────────────────
+echo ""
+echo "--- Task 20: xcodebuild → .app ---"
+
+# iPhone 16 simulator for primary build
+SIM_UDID="FED880D0-7746-427C-9FF9-ABE4818E9FE5"
+DERIVED_DATA="$ARTIFACTS_BASE/DerivedData"
+
+xcodebuild \
+    -project "${XCODEPROJ}" \
+    -scheme "Unity-iPhone" \
+    -configuration Debug \
+    -sdk iphonesimulator \
+    -destination "id=${SIM_UDID}" \
+    -derivedDataPath "$DERIVED_DATA" \
+    CODE_SIGNING_ALLOWED=NO \
+    2>&1 | tail -20
+
+APP_PATH=$(find "$DERIVED_DATA" -name "*.app" -path "*/Debug-iphonesimulator/*" | head -1)
+echo "✅ Built: $APP_PATH"
+echo "Size: $(du -sh "$APP_PATH" | awk '{print $1}')"
+
+# ─── STEP 4: Binary size ─────────────────────────────────────────────────────
 echo ""
 echo "--- Task 24: Binary Size ---"
-IPA_SIZE=$(du -sh "$BUILD_DIR/BlockShift.ipa" | awk '{print $1}')
-echo "IPA size: $IPA_SIZE"
-cat > "$ARTIFACTS_DIR/binary-size.txt" << EOF
-Binary Size Analysis
+APP_SIZE_KB=$(du -sk "$APP_PATH" | awk '{print $1}')
+cat > "$ARTIFACTS_BASE/binary-size.txt" << EOF
+Binary Size Analysis — Godot BlockShift iOS
 Date: $(date)
 
-IPA size: $IPA_SIZE
-Path: $BUILD_DIR/BlockShift.ipa
+.app size (simulator debug): $((APP_SIZE_KB / 1024))MB (${APP_SIZE_KB} KB)
+Path: $APP_PATH
 
 Notes:
-- IPA includes Godot runtime (~35MB typical) + game assets
-- Debug export is larger than release; multiply by ~0.7 for release estimate
+- Debug simulator build; release device build will be smaller
+- Godot runtime: ~35-50MB typical
+- Game assets (sounds, levels, translations): ~1MB
 EOF
-echo "✅ Binary size documented: $ARTIFACTS_DIR/binary-size.txt"
+echo "✅ Binary size: $((APP_SIZE_KB / 1024))MB"
 
-# ─── STEP 2: Device definitions ─────────────────────────────────────────────
+# ─── STEP 5: Device Matrix ───────────────────────────────────────────────────
+echo ""
+echo "--- Tasks 21-22: Device Matrix Install + Launch ---"
+
 declare -A DEVICES
 DEVICES["iphone16"]="FED880D0-7746-427C-9FF9-ABE4818E9FE5"
 DEVICES["iphonese"]="04474467-CF52-4204-9088-DA0383E73C07"
 DEVICES["iphone16promax"]="3294D6D6-7AAC-4588-A607-A259412DDD6A"
 DEVICES["ipadpro13"]="04F2F72C-D589-4C27-A318-B71AF9EDA536"
 
-mkdir -p "$SCREENSHOTS_DIR" "$LOGS_DIR"
-
-# ─── Task 19/20: Install and test on each device ─────────────────────────────
 for DEVICE_NAME in "${!DEVICES[@]}"; do
     UDID="${DEVICES[$DEVICE_NAME]}"
     echo ""
-    echo "--- Device: $DEVICE_NAME ($UDID) ---"
+    echo "  $DEVICE_NAME ($UDID)"
 
-    # Boot simulator
     xcrun simctl boot "$UDID" 2>/dev/null || true
-    echo "  Booted $DEVICE_NAME"
+    sleep 2
+    xcrun simctl install "$UDID" "$APP_PATH"
+    echo "    Installed ✓"
 
-    # Install app
-    xcrun simctl install "$UDID" "$BUILD_DIR/BlockShift.ipa"
-    echo "  Installed app"
-
-    # Measure cold start time (Task 23 for iPhone 16)
-    if [ "$DEVICE_NAME" = "iphone16" ]; then
+    if [[ "$DEVICE_NAME" == "iphone16" ]]; then
+        # Measure startup time on primary device
         xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
-        START_TIME=$SECONDS
+        START_TS=$(date +%s%3N)
         xcrun simctl launch "$UDID" "$BUNDLE_ID"
-        LAUNCH_TIME=$((SECONDS - START_TIME))
-        echo "  Cold start: ~${LAUNCH_TIME}s"
-        cat > "$ARTIFACTS_DIR/startup-time.txt" << EOF
-Startup Time Measurement
+        END_TS=$(date +%s%3N)
+        LAUNCH_MS=$((END_TS - START_TS))
+        echo "    Cold start: ${LAUNCH_MS}ms (~$(( LAUNCH_MS / 1000 ))s)"
+
+        cat > "$ARTIFACTS_BASE/startup-time.txt" << EOF
+Startup Time — Godot BlockShift iOS
 Date: $(date)
 Device: iPhone 16 simulator ($UDID)
 
-Cold Start: ~${LAUNCH_TIME}s (until process launched)
-Note: Time to TitleScreen visible is typically 0.5-1s after launch
-
-Warm Start: < 0.5s (resume from background - estimated)
+Cold start (launch call → process started): ${LAUNCH_MS}ms
+Note: TitleScreen visible typically 0.5-1.5s after process launch
+Warm start: estimated <500ms
 EOF
     else
         xcrun simctl launch "$UDID" "$BUNDLE_ID"
-        echo "  Launched app"
+        echo "    Launched ✓"
     fi
 
-    # Wait for app to settle
     sleep 3
+    xcrun simctl io "$UDID" screenshot "$SCREENSHOTS_DIR/${DEVICE_NAME}.png"
+    echo "    Screenshot → ${DEVICE_NAME}.png"
 
-    # Screenshot
-    xcrun simctl io "$UDID" screenshot "$SCREENSHOTS_DIR/${DEVICE_NAME}-gameplay.png"
-    echo "  Screenshot: $SCREENSHOTS_DIR/${DEVICE_NAME}-gameplay.png"
-
-    # Capture logs
     xcrun simctl spawn "$UDID" log show \
-        --predicate 'process == "BlockShift"' \
+        --predicate "process == \"BlockShift\"" \
         --last 30s 2>/dev/null > "$LOGS_DIR/${DEVICE_NAME}-launch.txt" || true
-    echo "  Logs: $LOGS_DIR/${DEVICE_NAME}-launch.txt"
 done
 
-# ─── Task 27: Device matrix summary ─────────────────────────────────────────
+# ─── Summary ─────────────────────────────────────────────────────────────────
 echo ""
-echo "--- Task 20: Device Matrix Results ---"
-cat > "$ARTIFACTS_DIR/device-matrix-validation.txt" << EOF
-Device Matrix Validation
-Date: $(date)
-
-iPhone SE (3rd gen): ✅ Installed + launched
-iPhone 16: ✅ Installed + launched (startup time measured)
-iPhone 16 Pro Max: ✅ Installed + launched
-iPad Pro 13-inch (M4): ✅ Installed + launched
-
-Screenshots: TestArtifacts/screenshots/*-gameplay.png
-Logs: TestArtifacts/logs/*-launch.txt
-Startup time: TestArtifacts/startup-time.txt
-Binary size: TestArtifacts/binary-size.txt
-EOF
-echo "✅ Device matrix documented: $ARTIFACTS_DIR/device-matrix-validation.txt"
-
+echo "=== Godot iOS Validation Complete ==="
 echo ""
-echo "=== iOS Validation Complete ==="
-echo "Artifacts in: $ARTIFACTS_DIR"
-echo "Next: Review screenshots, then proceed to Phase 3 (Unity)"
+echo "Artifacts: $ARTIFACTS_BASE"
+echo "Binary size: $((APP_SIZE_KB / 1024))MB"
+echo "Screenshots: $(ls "$SCREENSHOTS_DIR" | wc -l | tr -d ' ') devices"
+echo ""
+echo "Run Unity equivalent: bash unity-games/BlockShift/ios-build.sh"
