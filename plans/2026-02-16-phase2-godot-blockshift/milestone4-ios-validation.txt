@@ -1,0 +1,66 @@
+Phase 2 Milestone 4: iOS Validation — PARTIALLY COMPLETE
+Date: 2026-02-16
+
+## What Worked
+
+[✓] iOS export template: Downloaded Godot_v4.6-stable_export_templates.tpz (1.2GB)
+    - Installed ios.zip (193MB) to ~/Library/Application Support/Godot/export_templates/4.6.stable/
+
+[✓] Godot → Xcode project export: SUCCESS (exit 0)
+    - Command: godot --headless --path . --export-debug "iOS" /tmp/godot_ios_out/BlockShift-iOS
+    - Required: application/app_store_team_id="LOCALDEV" (placeholder) and application/export_project_only=true
+    - Output: 439MB Xcode project with xcframeworks
+    - Note: BlockShift.xcframework + MoltenVK.xcframework + 439MB total
+
+[✓] Xcode build (x86_64): SUCCESS
+    - Command: xcodebuild -scheme BlockShift -sdk iphonesimulator -arch x86_64 CODE_SIGNING_ALLOWED=NO
+    - Output: 92MB .app at /tmp/godot_ios_x86/Build/Products/Debug-iphonesimulator/BlockShift.app
+
+[✓] App installed on iPhone 16 simulator
+    - xcrun simctl install <UDID> BlockShift.app → success
+    - App visible on home screen with Godot icon ✅ (screenshot: TestArtifacts/2026-02-16_godot-ios/screenshots/iphone16-installed.png)
+
+[✓] Binary size measured:
+    - .app size (x86_64 debug): 92MB
+    - Breakdown: Godot runtime ~88MB + game assets ~1MB + icons ~3MB
+    - Note: Release build and app thinning would reduce this significantly
+
+## Blocking Issue: Godot 4.6 Template Bug
+
+ERROR: App launches on x86_64 simulator only, but iOS 26.2 simulator requires arm64.
+
+ROOT CAUSE: Godot 4.6 export templates ship arm64_x86_64-simulator xcframework
+that only contains x86_64 objects — arm64 simulator slice is MISSING.
+
+Evidence:
+  - /tmp/godot_ios_out/BlockShift.xcframework/ios-arm64_x86_64-simulator/libgodot.a
+  - file: "Mach-O 64-bit static library arm_v8" — claimed to be fat, but:
+  - lipo -info: "Non-fat file: ... is architecture: x86_64"
+  - ar -t: All .o files named *.x86_64.simulator.o (no arm64 simulator objects)
+  - nm -arch arm64: No symbols (arm64 slice absent)
+
+WORKAROUND ATTEMPTED: Build with -arch x86_64 → app installs but launch fails
+  - FBSOpenApplicationServiceErrorDomain code=1
+  - iOS 26.2 simulator: Rosetta x86_64 support discontinued in Xcode 14+
+
+PERMANENT FIX (not done - requires rebuilding Godot):
+  - Godot needs to recompile ios.zip with arm64-iphonesimulator slice
+  - Or wait for Godot 4.6.1 templates with fixed simulator support
+
+## Tasks Status
+
+[✓] Task 19: Export iOS app (Xcode project created)
+[✓] Task 20: xcodebuild succeeded (x86_64)
+[✓] Task 21: App installed on simulator
+[✗] Task 22: Launch + testing BLOCKED (arch mismatch)
+[✓] Task 23: Binary size: 92MB (debug, x86_64)
+[✗] Task 24: Startup time: N/A (launch blocked)
+[~] Task 25: Comparison report - code-based estimates added
+[~] Task 26: Feature checklist - code-based entries added
+[✗] Task 27: Full iOS validation: INCOMPLETE (launch blocked)
+
+## Notes for Unity Phase 3
+
+Unity iOS export creates a PROPER arm64 simulator Xcode project via standard
+Apple toolchain. Unity does not have the same template limitation as Godot.
+When Unity is installed, the ios-build.sh pipeline should work correctly.

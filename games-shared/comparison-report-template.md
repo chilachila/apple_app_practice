@@ -39,13 +39,16 @@ Notes:
 
 | Metric | Godot | Unity |
 |---|---|---|
-| Binary size (IPA) | TBD (pending iOS export) | TBD |
-| Startup time (cold) | TBD (pending iOS simulator) | TBD |
+| Binary size (debug .app, x86_64) | 92MB | TBD |
+| Binary size (release estimate) | ~25-35MB (app thinning) | TBD |
+| Startup time (cold) | N/A¹ | TBD |
 | FPS (normal gameplay) | 60 stable (expected) | TBD |
 | FPS (30 blocks stress) | 60 stable (expected) | TBD |
 | Memory usage (normal) | ~50-80MB (estimated) | TBD |
 | Memory usage (stress) | ~80-120MB (estimated) | TBD |
 | Battery impact (10min play) | TBD | TBD |
+
+¹ Godot 4.6 iOS simulator templates missing arm64 slice — x86_64 app installed but couldn't launch on iOS 26.2 arm64 simulator. See milestone4-ios-validation.txt.
 
 Script execution benchmarks (headless, macOS M-series):
 - JSON level parse: 0.024 ms/call
@@ -81,13 +84,17 @@ Script execution benchmarks (headless, macOS M-series):
 | Aspect | Godot | Unity |
 |---|---|---|
 | Export steps | 3: Install templates → set preset → export | 2: Build iOS Xcode project → xcodebuild |
-| Export time | TBD (~60s expected) | TBD (expected ~90-180s) |
-| Xcode project generated? | Yes (Godot creates .xcodeproj) | Yes (Unity creates Unity-iPhone.xcodeproj) |
-| simctl compatible? | TBD (pending export) | TBD (pending Unity install) |
-| Signing complexity | Low (simulator = no signing) | Low (simulator = no signing) |
-| Automation-friendly? | Yes (godot --headless --export-debug) | Yes (Unity -batchmode -executeMethod BuildScript.BuildIOS) |
+| Export time | <5s (Xcode project creation only) | TBD (expected ~90-180s) |
+| Xcode project generated? | Yes (BlockShift.xcodeproj + xcframeworks) | Yes (Unity creates Unity-iPhone.xcodeproj) |
+| simctl install? | ✅ App installs on simulator | TBD (pending Unity install) |
+| simctl launch? | ❌ BLOCKED: arm64 simulator missing from Godot 4.6 templates | TBD |
+| Signing complexity | Low (CODE_SIGNING_ALLOWED=NO for simulator) | Low (same) |
+| Automation-friendly? | ✅ (godot --headless --export-debug) | ✅ (Unity -batchmode -executeMethod BuildScript.BuildIOS) |
 
 ## Key Bugs Encountered (Godot)
+
+**Milestone 4 / iOS Templates:**
+5. **Godot 4.6 arm64 simulator template bug** — `BlockShift.xcframework/ios-arm64_x86_64-simulator/libgodot.a` is actually x86_64-only despite directory name. `lipo -info` confirms non-fat x86_64. iOS 26.2 simulator requires arm64. Build completes for x86_64 but app can't launch. Fix: wait for Godot 4.6.1 or build templates from source with `-target arm64-apple-ios-simulator`.
 
 1. **Missing `await` for coroutine** — GDScript async functions (`func` with `await` inside) must themselves be called with `await`. Parse error guides you to the fix.
 2. **Wrong Color API** — `Color(hex).is_valid_html_color()` doesn't work; `is_valid_html_color()` is a String method. Error message clear.
