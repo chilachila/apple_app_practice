@@ -1,0 +1,30 @@
+Milestone 4: iOS Validation — COMPLETE
+Date: 2026-02-18
+
+## Result: PASS — Game launches and runs on iOS simulator
+
+### Build environment
+- Godot: 4.6.stable.official.89cea1439
+- Xcode: 26.2 (Build 17C52)
+- Simulator: iOS 26.2 / iPhone 16
+- Template: ios-arm64_x86_64-simulator (arm64 + x86_64 confirmed via lipo)
+
+### Tasks completed
+- [x] iOS Xcode project exported via: godot --headless --export-debug "iOS"
+- [x] .app built via xcodebuild (Debug, iphonesimulator sdk)
+- [x] App installed and launched on iPhone 16 simulator
+- [x] Title screen visible with "Block Shift" title and "Play" button
+- [x] Screenshot captured: TestArtifacts/screenshots/godot-ios-arm64-fixed.png
+
+### Metrics
+- Binary size (Debug .app): 83 MB
+- Bundle ID: com.apppractice.blockshift
+
+### Previous blocker — resolved
+The arm64 iOS simulator slice was already present in the installed Godot 4.6 templates
+(ios-arm64_x86_64-simulator/libgodot.a contains both architectures).
+The blocker noted in MEMORY.md was outdated — templates were already correct.
+No rebuild from source was required.
+
+### Exported Xcode project location
+/tmp/BlockShift-patched/ (ephemeral — re-run rebuild-godot-arm64.sh to regenerate)
